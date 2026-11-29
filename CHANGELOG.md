@@ -1,0 +1,36 @@
+# Changelog
+
+## 0.1.2
+
+- Added offline local repository detection (`repo-detect.js`). It reads only
+  `.git/HEAD` and `.git/config` inside workspace folders, sanitizes remote URLs
+  to `owner/repo` (dropping any userinfo/token and non-GitHub hosts), and never
+  shells out or opens a network connection.
+- Added a **LOCAL REPOSITORY DETECTION - OFFLINE** section with clearly labelled
+  offline AI-style hints, a **Rescan local repos** control, and copy-only review
+  commands (`status`, `branch`, `remote`, `diff`, `log`, `gh repo view`). No
+  push or pull command is produced by the detection section.
+
+## 0.1.1
+
+- Added a read-only push/pull access indicator. The adapter now keeps GitHub's
+  `permissions` fields from `/user/repos` and reports `push`/`pull` capability
+  per repository, plus a writable-repo count in the connection overview.
+- This is API-reported capability only: no scope is requested or changed, no
+  write is attempted, and no command is executed. The panel still only offers
+  copyable commands for the owner to run manually.
+
+## 0.1.0
+
+- Initial local-only build of the read-only GitHub Connect Panel.
+- Added explicit **Connect** flow with a masked token prompt. No prompt at
+  startup; the token lives in session memory only and is cleared on
+  Disconnect, Reload, disposal and deactivation.
+- Added read-only `https://api.github.com` GET status for the account and up to
+  20 repositories, with fail-closed path, size, status and schema checks.
+- Added repository status plus copy-only `git` / `gh` command templates. The
+  extension never executes a command and never performs an API write.
+- Added startup activation, `githubConnect.open`, `githubConnect.getGuide`,
+  `githubConnect.reloadWindow`, and `$(github)` / `$(sync)` status-bar items.
+- Added clearly labelled offline sample data, strict nonce-based CSP with
+  `connect-src 'none'`, and black-on-white 16px Easy read mode.
