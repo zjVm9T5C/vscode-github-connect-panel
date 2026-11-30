@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3
+
+- Fixed a stale-session edge case: `deactivate()` now clears the cached status
+  as well as the token, and a connected snapshot is never rendered without a
+  live in-memory token. A same-process deactivate/reactivate can no longer show
+  old `LIVE GITHUB STATUS` data with no token.
+- Confined `.git` file `gitdir:` indirection to the workspace folder, so local
+  repository detection cannot read `HEAD`/`config` from an arbitrary path.
+- Tightened the `owner/repo` pattern so `..` and leading-dot components are
+  rejected instead of producing a misleading repo name or clone URL.
+
 ## 0.1.2
 
 - Added offline local repository detection (`repo-detect.js`). It reads only

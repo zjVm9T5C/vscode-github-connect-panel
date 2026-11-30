@@ -2,7 +2,7 @@
   "name": "github-connect-panel",
   "displayName": "GitHub Connect Panel (Read-Only)",
   "description": "Local-only Webview panel that prompts for a GitHub token on explicit Connect, shows repository status through read-only GitHub API calls, and provides copyable git/gh push-pull commands. No persistence, no shell-out, no writes.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "local",
   "license": "MIT",
   "engines": {

@@ -167,7 +167,9 @@ function openPanel(context) {
         currentPanel.reveal(vscode.ViewColumn.Active);
         return currentPanel;
     }
-    if (!cachedState) {
+    // A connected snapshot must never be shown without a live session token.
+    // This also guards a deactivate/reactivate cycle in the same host process.
+    if (!cachedState || (!sessionToken && cachedState.source !== 'sample')) {
         cachedState = sampleState(null);
     }
     const panel = vscode.window.createWebviewPanel(
@@ -233,6 +235,7 @@ function activate(context) {
 
 function deactivate() {
     sessionToken = null;
+    cachedState = null;
     currentPanel = null;
 }
 

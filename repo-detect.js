@@ -12,7 +12,9 @@ const path = require('path');
 
 const MAX_CONFIG_BYTES = 65536;
 const MAX_HEAD_BYTES = 4096;
-const OWNER_REPO = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?$/;
+// Components must start with an alphanumeric/underscore so that ".." and
+// leading-dot path fragments are never treated as an owner or repository.
+const OWNER_REPO = /^([A-Za-z0-9_][A-Za-z0-9_.-]*)\/([A-Za-z0-9_][A-Za-z0-9_.-]*?)(?:\.git)?$/;
 
 function readLimited(file, maxBytes) {
     let fd;
@@ -40,7 +42,12 @@ function gitDirFor(folder) {
         const match = text.match(/^gitdir:\s*(.+)$/m);
         if (!match) { return null; }
         const target = match[1].trim();
-        return path.isAbsolute(target) ? target : path.resolve(folder, target);
+        const resolved = path.resolve(folder, target);
+        const root = path.resolve(folder);
+        // A .git file may point anywhere; only allow targets inside the
+        // workspace folder so no file outside it can ever be read.
+        if (resolved !== root && !resolved.startsWith(root + path.sep)) { return null; }
+        return resolved;
     }
     return null;
 }
