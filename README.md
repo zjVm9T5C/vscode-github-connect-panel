@@ -9,6 +9,9 @@ call.
 
 - Shows a **Connect** button. Only clicking it prompts for a GitHub token in a
   masked input box.
+- Also shows a **Connect with VS Code** button. Only clicking it asks VS Code's
+  built-in GitHub authentication provider for a session. No token is pasted by
+  hand, and no auth call happens at startup.
 - Holds the token in extension-host **memory only**. It is cleared on
   **Disconnect**, **Reload**, window close and deactivation. Nothing is
   persisted to a file, setting, VSIX, log, backup or clipboard.
@@ -29,13 +32,27 @@ call.
 
 ## What it never does
 
-- No token prompt on startup, and no token read from disk or settings.
+- No token prompt or authentication call on startup, and no token read from
+  disk or settings. VS Code's own secret store is managed by VS Code, not by
+  this extension; the extension only receives the token in memory.
 - No `child_process`, no `spawn`, no call to built-in git/SCM commands.
 - No `git push`, `git pull`, commit or any other write — commands are copy-only.
 - No GitHub API write (no POST, PUT, PATCH or DELETE).
 - No network listener, no loopback adapter, no telemetry, no Marketplace publish.
 - No `/etc` or `/usr` change, no host state read, no credential or SSH key read.
 - No global Git identity change.
+
+## Authentication options
+
+| Option | Behaviour |
+| --- | --- |
+| **Connect** | Masked token input. Nothing is persisted anywhere. A restart always requires a new paste. |
+| **Connect with VS Code** | Explicit click calls VS Code's built-in GitHub provider with scopes `repo`, `read:user`. VS Code keeps its own session in its secret store and may return it on a later explicit Connect without showing the login screen again. The token is still held by this extension in memory only and is cleared on Disconnect/restart. |
+
+Both options lead to the same read-only GET-only status fetch. Neither runs a
+command or writes anything. The `gh` CLI is a separate client: a VS Code session
+does **not** log in `gh`, and terminal push/pull still needs `gh auth login`.
+See `howto.md` for the step-by-step guide.
 
 ## Commands
 
@@ -59,9 +76,9 @@ Base Webview text is 14px. **Easy read** switches to black-on-white 16px.
 
 ```sh
 ./build-vsix.sh
-sha256sum -c local.github-connect-panel-0.1.0.vsix.sha256
+sha256sum -c local.github-connect-panel-0.1.4.vsix.sha256
 /home/marootiyiy/extension-verification/safe-install-local-vsix.sh \
-    github-connect-panel 0.1.0 /home/marootiyiy/vscode-github-connect-panel
+    github-connect-panel 0.1.4 /home/marootiyiy/vscode-github-connect-panel
 ```
 
 Verification (read-only, loopback health check only):

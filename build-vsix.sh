@@ -12,7 +12,7 @@ PUBLISHER="${PUBLISHER:-local}"
 VSIX_NAME="${VSIX_NAME:-${PUBLISHER}.github-connect-panel-${VERSION}.vsix}"
 OUT="$SRC_DIR/$VSIX_NAME"
 
-for required in extension.js adapter.js dashboard.js sample-data.js repo-detect.js package.json README.md ADAPTER.md LICENSE CHANGELOG.md; do
+for required in extension.js adapter.js dashboard.js sample-data.js repo-detect.js package.json README.md ADAPTER.md LICENSE CHANGELOG.md howto.md; do
     [ -f "$SRC_DIR/$required" ] || { echo "missing required file: $required" >&2; exit 1; }
 done
 
@@ -28,6 +28,7 @@ cp "$SRC_DIR/extension.js" \
    "$SRC_DIR/ADAPTER.md" \
    "$SRC_DIR/LICENSE" \
    "$SRC_DIR/CHANGELOG.md" \
+   "$SRC_DIR/howto.md" \
    "$STAGE/"
 find "$STAGE" -type f -exec chmod 0644 {} +
 

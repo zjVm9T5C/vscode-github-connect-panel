@@ -23,7 +23,10 @@ const GUIDE = [
     'REVIEW ONLY — this panel never runs git or gh commands.',
     '',
     '1. Connect asks for a token. It is held in memory only and cleared on',
-    '   Disconnect, Reload or window close. Nothing is persisted.',
+    '   Disconnect, Reload or window close. Nothing is persisted. Connect',
+    '   with VS Code uses the built-in GitHub provider on explicit click only;',
+    '   VS Code manages its own session and may reuse it on a later explicit',
+    '   Connect. The gh CLI is separate and needs its own login for terminal git.',
     '2. Status is fetched with read-only GET requests to https://api.github.com.',
     '3. Copy any command from the panel, then run it yourself in a terminal.',
     '4. Nothing here changes a repository, a branch, a host file or an SSH config.',
@@ -129,6 +132,34 @@ async function connect() {
     await refresh();
 }
 
+// Optional explicit button. VS Code's built-in GitHub authentication provider
+// handles the browser/device flow and keeps its session in VS Code's own secret
+// store. This extension only receives the access token in memory; it never
+// reads a credential file, shells out, or writes anything.
+async function connectWithVscode() {
+    if (sessionToken) {
+        await refresh();
+        return;
+    }
+    if (!vscode.authentication || typeof vscode.authentication.getSession !== 'function') {
+        postNotice('VS Code GitHub authentication is unavailable. Use the Connect button instead.');
+        return;
+    }
+    try {
+        const session = await vscode.authentication.getSession(
+            'github', ['repo', 'read:user'], { createIfNone: true }
+        );
+        if (!session || typeof session.accessToken !== 'string' || !session.accessToken.trim()) {
+            postNotice('No VS Code GitHub session was returned. The panel stays disconnected.');
+            return;
+        }
+        sessionToken = session.accessToken.trim();
+        await refresh();
+    } catch (error) {
+        postNotice('VS Code GitHub authentication failed: ' + safeError(error) + '. The panel stays disconnected.');
+    }
+}
+
 function disconnect() {
     sessionToken = null;
     cachedState = sampleState(null);
@@ -192,6 +223,7 @@ function openPanel(context) {
     panel.webview.onDidReceiveMessage(async (message) => {
         if (!message) { return; }
         if (message.type === 'connect') { await connect(); return; }
+        if (message.type === 'connectVscode') { await connectWithVscode(); return; }
         if (message.type === 'disconnect') { disconnect(); return; }
         if (message.type === 'refresh') { await refresh(); return; }
         if (message.type === 'rescan') { rescan(); return; }

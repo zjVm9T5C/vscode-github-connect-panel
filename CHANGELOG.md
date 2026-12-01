@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.4
+
+- Added an explicit **Connect with VS Code** button. On click only it calls
+  `vscode.authentication.getSession('github', ['repo', 'read:user'],
+  { createIfNone: true })`. No call is made at startup or on reload.
+- The token returned by VS Code is held in the same in-memory `sessionToken` as
+  the manual Connect flow. It is cleared on Disconnect, window reload, panel
+  disposal and deactivation; this extension never writes it to disk, settings,
+  SecretStorage, logs, backups or the clipboard.
+- VS Code manages its own GitHub session in its secret store. A later explicit
+  Connect with VS Code may reuse that session without showing the login screen
+  again. The `gh` CLI is separate and still requires its own login for terminal
+  git push/pull.
+- Added `howto.md` to the repository, installed extension and VSIX allow-list.
+- Corrected stale `0.1.0` build/install instructions in `README.md`.
+- Extended the static audit and simulated-restart audit to cover explicit-only
+  VS Code authentication, token clearing and the no-persistence boundary.
+
 ## 0.1.3
 
 - Fixed a stale-session edge case: `deactivate()` now clears the cached status

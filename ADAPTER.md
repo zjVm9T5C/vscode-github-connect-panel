@@ -25,6 +25,29 @@ SecretStorage, a VSIX, a log line, a backup or the clipboard. Error messages
 are built from status codes and fixed strings; the token value is never
 interpolated into an error.
 
+## Optional VS Code authentication
+
+The **Connect with VS Code** button is the only path that calls
+`vscode.authentication.getSession('github', ['repo', 'read:user'],
+{ createIfNone: true })`. The call is made from the webview message handler on
+an explicit click; there is no call in `activate()`, `openPanel()`, `refresh()`
+or any startup path. If no session is returned, or the provider throws, the
+panel stays disconnected and shows a notice.
+
+The returned `session.accessToken` is trimmed and assigned to the same
+module-scoped `sessionToken` used by the manual flow. It is therefore subject to
+the same lifetime and fail-closed checks as above. This extension never writes
+it to `globalState`, `workspaceState`, `SecretStorage`, a file, a log or a
+backup, and never reads `~/.config/gh/hosts.yml` or calls `gh auth token`.
+
+VS Code owns that session and keeps it in VS Code's own secret store. On a later
+explicit **Connect with VS Code**, VS Code may return the existing session
+without another login screen. That is a VS Code behaviour, not a token restored
+by this extension: after Disconnect, window reload or `deactivate()` the
+extension holds no token and a connected state is never shown. The `gh` CLI does
+not share this session; terminal git push/pull still needs a separate
+`gh auth login`.
+
 ## Fail-closed checks
 
 - Token must be a non-empty string of at most 256 characters with no whitespace.

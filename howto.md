@@ -1,6 +1,6 @@
 # How to use GitHub Connect Panel (read-only)
 
-Version 0.1.3 — local VSIX. This panel reviews GitHub state and gives you
+Version 0.1.4 — local VSIX. This panel reviews GitHub state and gives you
 copy-only commands. It never executes a command, never pushes or pulls, and
 holds a token in memory only.
 
@@ -23,8 +23,23 @@ network call at startup.
 4. After Connect the adapter makes **read-only HTTPS GET** requests to
    `api.github.com` (`/user` and `/user/repos`, up to 20 recently updated repos).
 
-After a VS Code or server restart you are disconnected again. Click **Connect**
-once more; nothing is restored automatically.
+**Option B — Connect with VS Code (no token paste):** click **Connect with VS
+Code** in the header instead. Only that click asks VS Code's built-in GitHub
+provider for a session with scopes `repo` and `read:user`. VS Code handles the
+login screen and keeps its own session in its secret store; the extension only
+receives the token in memory and uses it for the same read-only GETs. It never
+reads a credential file and never calls `gh`.
+
+Trade-off to understand: because VS Code manages that session, a later explicit
+click on **Connect with VS Code** may reconnect without showing the login screen
+again. That is VS Code reusing its session, not this panel restoring a token.
+**Disconnect** still clears the panel's in-memory token, and the panel never
+shows a connected state by itself after a restart. The `gh` CLI is separate: a
+VS Code session does not log in `gh`, so terminal push/pull still needs its own
+`gh auth login`.
+
+After a VS Code or server restart the panel is disconnected. Click either
+Connect button once more; nothing is restored automatically by this extension.
 
 ## 3. Read the dashboard
 
@@ -57,7 +72,8 @@ yourself. Push/pull commands appear only here as copy-only text.
 
 | Button | Effect |
 | --- | --- |
-| **Connect** | Prompt for token, then fetch read-only status |
+| **Connect** | Prompt for masked token, then fetch read-only status |
+| **Connect with VS Code** | Use VS Code built-in GitHub session on explicit click; no manual token paste |
 | **Disconnect** | Clear token from memory; back to sample data |
 | **Refresh status** | Re-fetch status (only when connected) |
 | **Rescan local repos** | Re-read local `.git` metadata |
@@ -75,7 +91,8 @@ yourself. Push/pull commands appear only here as copy-only text.
 
 ## 8. What it never does
 
-- No token prompt at startup; no token read from disk or settings.
+- No token prompt or authentication call at startup; no token read from disk or
+  settings. VS Code's own session store is managed by VS Code, not by the panel.
 - No `child_process`, `spawn`, or built-in git/SCM calls.
 - No `git push`, `git pull`, commit or any other write — commands are copy-only.
 - No GitHub API write (no POST, PUT, PATCH or DELETE).
