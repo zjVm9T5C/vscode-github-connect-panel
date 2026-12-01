@@ -12,6 +12,9 @@ call.
 - Also shows a **Connect with VS Code** button. Only clicking it asks VS Code's
   built-in GitHub authentication provider for a session. No token is pasted by
   hand, and no auth call happens at startup.
+- Also shows a **Connect with gh CLI** button. Only clicking it reads the
+  `github.com` token from `~/.config/gh/hosts.yml` with a pinned path, realpath
+  containment and a 64 KiB size cap. No shell-out, no write, no other file.
 - Holds the token in extension-host **memory only**. It is cleared on
   **Disconnect**, **Reload**, window close and deactivation. Nothing is
   persisted to a file, setting, VSIX, log, backup or clipboard.
@@ -32,8 +35,9 @@ call.
 
 ## What it never does
 
-- No token prompt or authentication call on startup, and no token read from
-  disk or settings. VS Code's own secret store is managed by VS Code, not by
+- No token prompt or authentication call on startup. The **only** credential
+  file read is the explicit Connect with gh CLI button; no other file, setting
+  or SSH key is read. VS Code's own secret store is managed by VS Code, not by
   this extension; the extension only receives the token in memory.
 - No `child_process`, no `spawn`, no call to built-in git/SCM commands.
 - No `git push`, `git pull`, commit or any other write — commands are copy-only.
@@ -48,6 +52,7 @@ call.
 | --- | --- |
 | **Connect** | Masked token input. Nothing is persisted anywhere. A restart always requires a new paste. |
 | **Connect with VS Code** | Explicit click calls VS Code's built-in GitHub provider with scopes `repo`, `read:user`. VS Code keeps its own session in its secret store and may return it on a later explicit Connect without showing the login screen again. The token is still held by this extension in memory only and is cleared on Disconnect/restart. |
+| **Connect with gh CLI** | Explicit click performs one bounded read of `~/.config/gh/hosts.yml` and takes only the `github.com` token. It consumes an existing `gh auth login`; it does not run that command or log `gh` in. No shell-out, no write, no persistence. |
 
 Both options lead to the same read-only GET-only status fetch. Neither runs a
 command or writes anything. The `gh` CLI is a separate client: a VS Code session
@@ -76,9 +81,9 @@ Base Webview text is 14px. **Easy read** switches to black-on-white 16px.
 
 ```sh
 ./build-vsix.sh
-sha256sum -c local.github-connect-panel-0.1.4.vsix.sha256
+sha256sum -c local.github-connect-panel-0.1.5.vsix.sha256
 /home/marootiyiy/extension-verification/safe-install-local-vsix.sh \
-    github-connect-panel 0.1.4 /home/marootiyiy/vscode-github-connect-panel
+    github-connect-panel 0.1.5 /home/marootiyiy/vscode-github-connect-panel
 ```
 
 Verification (read-only, loopback health check only):

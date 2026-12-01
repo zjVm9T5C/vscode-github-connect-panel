@@ -214,6 +214,7 @@ const SCRIPT = `
 
   document.getElementById('connect').addEventListener('click', function () { post('connect'); });
   document.getElementById('connectVscode').addEventListener('click', function () { post('connectVscode'); });
+  document.getElementById('connectGh').addEventListener('click', function () { post('connectGh'); });
   document.getElementById('disconnect').addEventListener('click', function () { post('disconnect'); });
   document.getElementById('refresh').addEventListener('click', function () { post('refresh'); });
   document.getElementById('rescan').addEventListener('click', function () { post('rescan'); });
@@ -274,6 +275,7 @@ function renderDashboardHtml(state, cspSource) {
         '<span id="sourceBadge" class="badge"></span>',
         '<button id="connect" type="button">Connect</button>',
         '<button id="connectVscode" type="button">Connect with VS Code</button>',
+        '<button id="connectGh" type="button">Connect with gh CLI</button>',
         '<button id="disconnect" type="button">Disconnect</button>',
         '<button id="refresh" type="button">Refresh status</button>',
         '<button id="easyRead" type="button">Easy read</button></header>',
@@ -282,7 +284,9 @@ function renderDashboardHtml(state, cspSource) {
         '<section><h2>CONNECTION</h2><div id="overview"></div>',
         '<div class="note">Connect with VS Code uses the built-in GitHub provider on click only. ' +
         'VS Code manages its own session and may reuse it on a later explicit Connect; this ' +
-        'extension still holds no token after Disconnect or restart. gh CLI login is separate.</div></section>',
+        'extension still holds no token after Disconnect or restart. gh CLI login is separate.</div>',
+        '<div class="note">Connect with gh CLI reads only the github.com token from ' +
+        '~/.config/gh/hosts.yml on explicit click. No shell-out, no write, no other files.</div></section>',
         '<section><h2>REPOSITORIES</h2><div id="repos"></div></section>',
         '<section class="wide"><h2>LOCAL REPOSITORY DETECTION - OFFLINE</h2>',
         '<div id="localRepos"></div>',

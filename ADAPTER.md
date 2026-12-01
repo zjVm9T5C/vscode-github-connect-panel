@@ -48,6 +48,28 @@ extension holds no token and a connected state is never shown. The `gh` CLI does
 not share this session; terminal git push/pull still needs a separate
 `gh auth login`.
 
+## Explicit gh CLI token read (approved exception)
+
+The **Connect with gh CLI** button is the only code path that reads a local
+credential file. On explicit click it reads `/home/marootiyiy/.config/gh/hosts.yml`
+through `fs.readFileSync` after these checks:
+
+1. `fs.realpathSync` resolves the pinned path and the result must still start
+   with `~/.config/gh/`, so a symlink cannot redirect the read.
+2. `fs.statSync` confirms a regular, non-empty file of at most 64 KiB.
+3. Only the `github.com:` YAML block is scanned, and only an `oauth_token:` line
+   with a value matching `^(gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{20,256}$`.
+4. The value is returned to `connectWithGh()` and assigned to the same
+   in-memory `sessionToken` as the other auth paths. It is never logged,
+   persisted, written or sent anywhere except the existing read-only GET calls.
+
+There is no `child_process`, no `gh auth token` invocation, no write, no access
+to SSH keys, `.gitconfig`, other credential stores or other hosts' tokens, and
+no other `readFileSync` call in the extension module. The button consumes a
+login the user already performed with `gh auth login`; it does not create one.
+As with the other paths, Disconnect, reload, disposal and `deactivate()` clear
+the token, and no connected state is shown without a live in-memory token.
+
 ## Fail-closed checks
 
 - Token must be a non-empty string of at most 256 characters with no whitespace.

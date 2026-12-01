@@ -1,6 +1,6 @@
 # How to use GitHub Connect Panel (read-only)
 
-Version 0.1.4 — local VSIX. This panel reviews GitHub state and gives you
+Version 0.1.5 — local VSIX. This panel reviews GitHub state and gives you
 copy-only commands. It never executes a command, never pushes or pulls, and
 holds a token in memory only.
 
@@ -38,8 +38,17 @@ shows a connected state by itself after a restart. The `gh` CLI is separate: a
 VS Code session does not log in `gh`, so terminal push/pull still needs its own
 `gh auth login`.
 
-After a VS Code or server restart the panel is disconnected. Click either
-Connect button once more; nothing is restored automatically by this extension.
+**Option C — Connect with gh CLI (reuse your terminal login):** first run
+`gh auth login` once in a terminal, then click **Connect with gh CLI** in the
+header. On that click only, the panel reads one bounded file,
+`~/.config/gh/hosts.yml`, and takes only the `github.com` token. The path is
+realpath-checked to stay inside `~/.config/gh/`, the file must be at most 64 KiB,
+and the token must match a strict GitHub token pattern. There is no shell-out,
+no `gh auth token` call, no write, and no other file is read. This button does
+**not** perform `gh auth login` for you — it uses the login you already did.
+
+After a VS Code or server restart the panel is disconnected. Click any Connect
+button once more; nothing is restored automatically by this extension.
 
 ## 3. Read the dashboard
 
@@ -74,6 +83,7 @@ yourself. Push/pull commands appear only here as copy-only text.
 | --- | --- |
 | **Connect** | Prompt for masked token, then fetch read-only status |
 | **Connect with VS Code** | Use VS Code built-in GitHub session on explicit click; no manual token paste |
+| **Connect with gh CLI** | Bounded one-file read of the `github.com` token from an existing `gh auth login` |
 | **Disconnect** | Clear token from memory; back to sample data |
 | **Refresh status** | Re-fetch status (only when connected) |
 | **Rescan local repos** | Re-read local `.git` metadata |
@@ -91,8 +101,9 @@ yourself. Push/pull commands appear only here as copy-only text.
 
 ## 8. What it never does
 
-- No token prompt or authentication call at startup; no token read from disk or
-  settings. VS Code's own session store is managed by VS Code, not by the panel.
+- No token prompt or authentication call at startup. The only credential-file
+  read is the explicit **Connect with gh CLI** button; no other file, setting or
+  SSH key is read. VS Code's own session store is managed by VS Code.
 - No `child_process`, `spawn`, or built-in git/SCM calls.
 - No `git push`, `git pull`, commit or any other write — commands are copy-only.
 - No GitHub API write (no POST, PUT, PATCH or DELETE).

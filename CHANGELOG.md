@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.5
+
+- Added an explicit **Connect with gh CLI** button. On click only it reads one
+  bounded file, `~/.config/gh/hosts.yml`, and takes only the `github.com`
+  `oauth_token`. The path is realpath-checked to stay inside `~/.config/gh/`,
+  the file must be a regular file of at most 64 KiB, and the token must match a
+  strict GitHub token pattern. No shell-out, no `gh auth token`, no write and no
+  other file is read.
+- This is an explicitly approved exception to the earlier no-credential-read
+  rule. The token still goes only into the existing in-memory `sessionToken`,
+  is never logged or persisted, and is cleared on Disconnect, reload, disposal
+  and deactivation. It only enables the same read-only GET status fetch.
+- The panel now documents that VS Code auth and the `gh` CLI are separate, and
+  that this button consumes an existing `gh auth login` rather than creating
+  one. No push, pull or API write is performed.
+- Extended the static and simulated-restart audits to pin the credential path,
+  bound the read, forbid shell-out and other file reads, and verify the
+  explicit-only trigger, failure paths and token clearing.
+
 ## 0.1.4
 
 - Added an explicit **Connect with VS Code** button. On click only it calls

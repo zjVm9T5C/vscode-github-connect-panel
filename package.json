@@ -1,8 +1,8 @@
 {
   "name": "github-connect-panel",
   "displayName": "GitHub Connect Panel (Read-Only)",
-  "description": "Local-only Webview panel with explicit token or VS Code GitHub auth, read-only GitHub API status, and copyable git/gh push-pull commands. No shell-out, no writes, no token persistence.",
-  "version": "0.1.4",
+  "description": "Local-only Webview panel with explicit token, VS Code GitHub auth or bounded gh CLI token read; read-only GitHub API status and copyable git/gh commands. No shell-out, no writes, no token persistence.",
+  "version": "0.1.5",
   "publisher": "local",
   "license": "MIT",
   "engines": {
